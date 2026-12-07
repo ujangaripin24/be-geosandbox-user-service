@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: user-service
-  namespace: geosandbox
+  namespace: be-geosandbox-service
   labels:
     app: user-service
 spec:
@@ -23,12 +23,14 @@ spec:
       containers:
         - name: user-service
           image: be-geosandbox-user-service:latest
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Never
           ports:
             - containerPort: 3630
           envFrom:
+            - configMapRef:
+                name: user-service-secret
             - secretRef:
-                name: user-service-env
+                name: user-service-secret
           resources:
             requests:
               memory: "64Mi"

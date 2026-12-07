@@ -10,8 +10,8 @@ const dotenv = require("dotenv");
 
 dotenv.config();
 
-const S3_BUCKET = process.env.S3_BUCKET || "storage-user-service";
-const S3_ENDPOINT = process.env.S3_ENDPOINT || "http://geosandbox_storage:9000";
+const S3_BUCKET = process.env.S3_BUCKET;
+const S3_ENDPOINT = process.env.S3_ENDPOINT;
 
 const rustfsClient = new S3Client({
   region: process.env.S3_REGION || "us-east-1",
@@ -42,6 +42,7 @@ async function connectionStorageS3() {
     console.log("RustFS: Connected successfully!");
   } catch (error) {
     console.error(`RustFS Error: ${error.message}`);
+    console.log("S3_ENDPOINT", S3_ENDPOINT)
   }
 }
 
