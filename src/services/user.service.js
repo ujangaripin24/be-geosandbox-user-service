@@ -25,6 +25,8 @@ const GetAllUsersService = async ({ page = 1, size = 10, search = "" }) => {
       "uuid",
       "username",
       "email",
+      "role",
+      "uuid_company",
       "firstName",
       "lastName",
       "phone",
@@ -73,6 +75,7 @@ const UserUpdateService = async (uuid, payload) => {
   if (!user) {
     throw new Error("User not found");
   }
+  // User biasa hanya boleh memperbarui profil pribadi (bukan role atau uuid_company)
   let editableFields = [
     "username",
     "email",
@@ -82,22 +85,61 @@ const UserUpdateService = async (uuid, payload) => {
     "gender",
     "link_pict",
     "link_cover_pics",
-    "event_type",
-    "role",
-    "uuid_company"
   ];
 
   for (let field of editableFields) {
     if (Object.prototype.hasOwnProperty.call(payload, field)) {
-      user[field] =
-        field === "uuid_company" && payload[field] === ""
-          ? null
-          : payload[field];
+      user[field] = payload[field];
     }
   }
 
   await user.save();
   return user;
+};
+
+const ManageUserRoleCompanyService = async (uuid, payload) => {
+  let user = await DetailUsers.findOne({
+    where: { uuid },
+  });
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  if (Object.prototype.hasOwnProperty.call(payload, "role") && payload.role) {
+    user.role = payload.role;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(payload, "uuid_company")) {
+    user.uuid_company =
+      payload.uuid_company === "" || payload.uuid_company === null
+        ? null
+        : payload.uuid_company;
+  }
+
+  user.event_type = "EVENT_MANAGE_USER_ROLE_COMPANY";
+  await user.save();
+
+  const updatedUser = await DetailUsers.findOne({
+    where: { uuid },
+    attributes: [
+      "uuid",
+      "username",
+      "email",
+      "role",
+      "uuid_company",
+      "event_type",
+      "updatedAt",
+    ],
+    include: [
+      {
+        model: TblCompany,
+        as: "company",
+        attributes: ["uuid", "name", "address"],
+      },
+    ],
+  });
+
+  return updatedUser;
 };
 
 const UploadPicsProfileService = async (uuid, file) => {
@@ -240,6 +282,7 @@ module.exports = {
   GetAllUsersService,
   GetUserByUUIDService,
   UserUpdateService,
+  ManageUserRoleCompanyService,
   UploadPicsProfileService,
   DeletePicsProfileService,
   UploadCoverPicsProfileService,

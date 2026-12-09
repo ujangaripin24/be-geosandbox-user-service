@@ -1,6 +1,7 @@
 const {
   GetAllUsersService,
   UserUpdateService,
+  ManageUserRoleCompanyService,
   GetUserByUUIDService,
   UploadPicsProfileService,
   DeletePicsProfileService,
@@ -51,7 +52,7 @@ const UserUpdateController = async (req, res, next) => {
     let uuid = req.user.uuid;
     console.log("User Update Controller: ", uuid);
     let body = req.body;
-    console.log("[user.contoller] uuid body put: ", body)
+    console.log("[user.contoller] uuid body put: ", body);
     let updatedUser = await UserUpdateService(uuid, body);
     await deliverMessageData(["user_update", "gis_user_update"], {
       uuid: updatedUser.uuid,
@@ -63,6 +64,32 @@ const UserUpdateController = async (req, res, next) => {
     });
     return res.status(200).json({ message: "User updated successfully" });
   } catch (error) {
+    return res.status(500).json(formatError(error.message, "server"));
+  }
+};
+
+const ManageUserRoleCompanyController = async (req, res, next) => {
+  try {
+    const { uuid } = req.params;
+    const updatedUser = await ManageUserRoleCompanyService(uuid, req.body);
+
+    await deliverMessageData(["user_update", "gis_user_update"], {
+      uuid: updatedUser.uuid,
+      username: updatedUser.username,
+      email: updatedUser.email,
+      role: updatedUser.role,
+      uuid_company: updatedUser.uuid_company ?? null,
+      event_type: "EVENT_MANAGE_USER_ROLE_COMPANY",
+    });
+
+    return res.status(200).json({
+      message: "Role dan company user berhasil diperbarui",
+      data: updatedUser,
+    });
+  } catch (error) {
+    if (error.message === "User not found") {
+      return res.status(404).json(formatError(error.message, "user"));
+    }
     return res.status(500).json(formatError(error.message, "server"));
   }
 };
@@ -180,6 +207,7 @@ module.exports = {
   GetAllUsersController,
   GetUserDetailController,
   UserUpdateController,
+  ManageUserRoleCompanyController,
   UploadPicsProfileController,
   UploadCoverPicsProfileController,
   DeletePicsProfileController,

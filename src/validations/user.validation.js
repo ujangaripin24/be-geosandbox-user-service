@@ -1,7 +1,9 @@
-const { body } = require("express-validator");
+const { body, param } = require("express-validator");
 const db = require("../models/index");
 const DetailUsers = db.DetailUsers;
 const TblCompany = db.TblCompany;
+
+const ALLOWED_ROLES = ["SUPERADMIN", "ADMIN", "USER", "GUEST"];
 
 const UpdateUserValidator = [
   body("email")
@@ -30,6 +32,18 @@ const UpdateUserValidator = [
   body("phone").optional().notEmpty().withMessage("phone tidak boleh kosong"),
   body("gender").optional().notEmpty().withMessage("gender tidak boleh kosong"),
   body("link_pict").optional().notEmpty().withMessage("link_pict tidak boleh kosong"),
+];
+
+const ManageUserValidator = [
+  param("uuid")
+    .notEmpty()
+    .withMessage("UUID user wajib diisi")
+    .isUUID()
+    .withMessage("Format UUID user tidak valid"),
+  body("role")
+    .optional()
+    .isIn(ALLOWED_ROLES)
+    .withMessage(`Role harus salah satu dari: ${ALLOWED_ROLES.join(", ")}`),
   body("uuid_company")
     .optional({ nullable: true })
     .custom(async (value) => {
@@ -50,6 +64,19 @@ const UpdateUserValidator = [
       }
       return true;
     }),
+  body().custom((value) => {
+    const hasRole = Object.prototype.hasOwnProperty.call(value || {}, "role");
+    const hasCompany = Object.prototype.hasOwnProperty.call(
+      value || {},
+      "uuid_company",
+    );
+    if (!hasRole && !hasCompany) {
+      throw new Error(
+        "Minimal salah satu field 'role' atau 'uuid_company' wajib dikirim",
+      );
+    }
+    return true;
+  }),
 ];
 
-module.exports = { UpdateUserValidator };
+module.exports = { UpdateUserValidator, ManageUserValidator };

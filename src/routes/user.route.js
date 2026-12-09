@@ -4,6 +4,7 @@ const {
   GetAllUsersController,
   GetUserDetailController,
   UserUpdateController,
+  ManageUserRoleCompanyController,
   UploadPicsProfileController,
   DeletePicsProfileController,
   UploadCoverPicsProfileController,
@@ -13,7 +14,10 @@ const {
   authenticateTokenGuard,
   authenticateTokenRole,
 } = require("../middlewares/guard.middleware");
-const { UpdateUserValidator } = require("../validations/user.validation");
+const {
+  UpdateUserValidator,
+  ManageUserValidator,
+} = require("../validations/user.validation");
 const { validationResult } = require("express-validator");
 const { version } = require("../../package.json");
 const { maxUploadFile } = require("../pkg/storage/storage-s3.pkg");
@@ -74,6 +78,21 @@ router.put(
     }
   },
   UserUpdateController,
+);
+
+router.put(
+  "/users/manage/:uuid",
+  authenticateTokenGuard,
+  authenticateTokenRole(["SUPERADMIN"]),
+  ManageUserValidator,
+  (req, res, next) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    next();
+  },
+  ManageUserRoleCompanyController,
 );
 
 router.put(
