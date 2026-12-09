@@ -58,6 +58,7 @@ const UserUpdateController = async (req, res, next) => {
       username: updatedUser.username,
       email: updatedUser.email,
       role: updatedUser.role,
+      uuid_company: updatedUser.uuid_company ?? null,
       event_type: "EVENT_UPDATE_USER_SERVICE",
     });
     return res.status(200).json({ message: "User updated successfully" });

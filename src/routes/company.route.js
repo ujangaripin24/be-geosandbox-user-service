@@ -8,12 +8,18 @@ const {
   DeleteCompanyController,
 } = require("../controllers/company.controller");
 const {
+  CompanyUUIDParamValidator,
   CreateCompanyValidator,
   UpdateCompanyValidator,
 } = require("../validations/company.validation");
-const { authenticateTokenGuard } = require("../middlewares/guard.middleware");
+const {
+  authenticateTokenGuard,
+  authenticateTokenRole,
+} = require("../middlewares/guard.middleware");
 
 const router = express.Router();
+
+const COMPANY_ADMIN_ROLES = ["SUPERADMIN", "ADMIN"];
 
 const handleValidation = (req, res, next) => {
   const errors = validationResult(req);
@@ -26,6 +32,7 @@ const handleValidation = (req, res, next) => {
 router.post(
   "/users/company/create",
   authenticateTokenGuard,
+  authenticateTokenRole(COMPANY_ADMIN_ROLES),
   CreateCompanyValidator,
   handleValidation,
   CreateCompanyController,
@@ -40,12 +47,15 @@ router.get(
 router.get(
   "/users/company/detail/:uuid",
   authenticateTokenGuard,
+  CompanyUUIDParamValidator,
+  handleValidation,
   GetDetailCompanyController,
 );
 
 router.put(
   "/users/company/update/:uuid",
   authenticateTokenGuard,
+  authenticateTokenRole(COMPANY_ADMIN_ROLES),
   UpdateCompanyValidator,
   handleValidation,
   UpdateCompanyController,
@@ -54,6 +64,9 @@ router.put(
 router.delete(
   "/users/company/delete/:uuid",
   authenticateTokenGuard,
+  authenticateTokenRole(COMPANY_ADMIN_ROLES),
+  CompanyUUIDParamValidator,
+  handleValidation,
   DeleteCompanyController,
 );
 

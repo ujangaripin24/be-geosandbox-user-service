@@ -89,7 +89,10 @@ const UserUpdateService = async (uuid, payload) => {
 
   for (let field of editableFields) {
     if (Object.prototype.hasOwnProperty.call(payload, field)) {
-      user[field] = payload[field];
+      user[field] =
+        field === "uuid_company" && payload[field] === ""
+          ? null
+          : payload[field];
     }
   }
 

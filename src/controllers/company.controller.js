@@ -27,6 +27,7 @@ const CreateCompanyController = async (req, res, next) => {
 
     return res.status(201).json({
       message: "Company berhasil ditambahkan.",
+      data,
     });
   } catch (error) {
     console.error("Error in CreateCompanyController:", error);

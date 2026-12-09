@@ -1,6 +1,7 @@
 const { body } = require("express-validator");
 const db = require("../models/index");
 const DetailUsers = db.DetailUsers;
+const TblCompany = db.TblCompany;
 
 const UpdateUserValidator = [
   body("email")
@@ -29,6 +30,26 @@ const UpdateUserValidator = [
   body("phone").optional().notEmpty().withMessage("phone tidak boleh kosong"),
   body("gender").optional().notEmpty().withMessage("gender tidak boleh kosong"),
   body("link_pict").optional().notEmpty().withMessage("link_pict tidak boleh kosong"),
+  body("uuid_company")
+    .optional({ nullable: true })
+    .custom(async (value) => {
+      if (value === null || value === "") {
+        return true;
+      }
+      const uuidRegex =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+      if (!uuidRegex.test(String(value))) {
+        throw new Error("Format uuid_company tidak valid");
+      }
+      const company = await TblCompany.findOne({
+        where: { uuid: value },
+        attributes: ["uuid"],
+      });
+      if (!company) {
+        throw new Error("Company dengan uuid_company tersebut tidak ditemukan");
+      }
+      return true;
+    }),
 ];
 
 module.exports = { UpdateUserValidator };
